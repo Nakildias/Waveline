@@ -39,6 +39,8 @@
 #include <cmath>
 
 #include "aboutwindow.h"
+#include "device/deviceprofile.h"
+#include "device/kernelpatch.h"
 #include "settingswindow.h"
 #include "cardidentity.h"
 #include "cardshuffle.h"
@@ -373,6 +375,28 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     routingBannerRows_->setContentsMargins(16, 8, 16, 8);
     routingBannerRows_->setSpacing(6);
     outer->addWidget(routingBanner_);
+
+    // The patched snd-usb-audio not being the one loaded -- almost always a
+    // DKMS rebuild that failed after a kernel update. Everything still looks
+    // fine until the first suspend, when the microphone records silence; see
+    // device/kernelpatch.h. Checked once: the module only changes across a
+    // reboot or a reinstall, and either restarts this window.
+    if (const auto kp = waveline::checkKernelPatch(
+            waveline::DeviceProfile::load().kernelPatchExpected);
+        kp.problem()) {
+        auto *kernelBanner = new QLabel(central);
+        kernelBanner->setWordWrap(true);
+        kernelBanner->setTextFormat(Qt::PlainText);
+        kernelBanner->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        kernelBanner->setContentsMargins(16, 8, 16, 8);
+        kernelBanner->setText(QString::fromStdString(kp.message()));
+        Theme::follow(kernelBanner, [kernelBanner] {
+            kernelBanner->setStyleSheet(
+                QStringLiteral("QLabel { background: %1; color: %2; }")
+                    .arg(Theme::WarnGround.name(), Theme::Text.name()));
+        });
+        outer->addWidget(kernelBanner);
+    }
 
     // No side margins on the body: the row of cards runs from one edge of the
     // window to the other and is cut off by it, with its padding inside the

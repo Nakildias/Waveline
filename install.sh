@@ -1204,13 +1204,22 @@ else
 			cp -a "$ROOT/scripts/lib/profiles.sh" "$DEST/scripts/lib"/
 			cp -a "$ROOT/devices" "$DEST"/
 			printf '%s\n' $DETECTED > "$DEST/profiles"
-			if dkms add -m "$DKMS_NAME" -v "$DKMS_VER" >/dev/null 2>&1 &&
-			   dkms build -m "$DKMS_NAME" -v "$DKMS_VER" -k "$KREL" >/dev/null 2>&1 &&
-			   dkms install -m "$DKMS_NAME" -v "$DKMS_VER" -k "$KREL" --force >/dev/null 2>&1; then
+			# Logged, not discarded: a failure in PRE_BUILD (dkms-stage.sh)
+			# never reaches make.log, and a failed build leaves the package
+			# "added" with nothing built -- the stock driver keeps running and
+			# nothing else would ever say why.
+			DKMS_LOG=/tmp/waveline-dkms.log
+			: > "$DKMS_LOG"
+			if dkms add -m "$DKMS_NAME" -v "$DKMS_VER" >>"$DKMS_LOG" 2>&1 &&
+			   dkms build -m "$DKMS_NAME" -v "$DKMS_VER" -k "$KREL" >>"$DKMS_LOG" 2>&1 &&
+			   dkms install -m "$DKMS_NAME" -v "$DKMS_VER" -k "$KREL" --force >>"$DKMS_LOG" 2>&1 &&
+			   dkms status -m "$DKMS_NAME" -v "$DKMS_VER" -k "$KREL" 2>/dev/null \
+			     | grep -q ': installed'; then
 				ok "installed via dkms (rebuilt automatically on kernel updates)"
 				printf '%s\n' "$KERNEL_HASH" > "$KERNEL_STAMP"
 			else
-				warn "dkms install failed -- see /var/lib/dkms/$DKMS_NAME/$DKMS_VER/build/make.log"
+				warn "dkms build/install failed for $KREL -- see $DKMS_LOG"
+				warn "  and /var/lib/dkms/$DKMS_NAME/$DKMS_VER/build/make.log if it exists"
 				FAILED_KERNEL=1
 			fi
 		else
@@ -1755,6 +1764,9 @@ ALSA_NODE_MATCH=""
 # Every profile matched at install time. Device-specific fixes were installed
 # for these; the running app stays generic unless an input device is assigned one.
 DETECTED_PROFILES="$(echo "$DETECTED" | tr -s ' ' | sed 's/ *$//')"
+# 1 when one of them needs the patched snd-usb-audio. The daemon and the mixer
+# then check it is the module actually loaded, and say so when it is not.
+KERNEL_PATCH_EXPECTED="$(any_profile_has KERNEL_PATCH && echo 1 || echo 0)"
 EOF
 chown "$RUSER:$RUSER" "$CONFD/profile.conf"
 chmod 644 "$CONFD/profile.conf"

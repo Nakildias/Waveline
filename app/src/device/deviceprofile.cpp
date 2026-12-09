@@ -65,6 +65,7 @@ DeviceProfile DeviceProfile::load() {
         else if (key == "BRAND") p.brand = val;
         else if (key == "ALSA_NODE_MATCH") p.alsaNodeMatch = val;
         else if (key == "HARDWARE_CONTROLS") p.hardwareControls = (val == "1");
+        else if (key == "KERNEL_PATCH_EXPECTED") p.kernelPatchExpected = (val == "1");
         // Every other key in the file belongs to install.sh -- paths to
         // patches and drop-ins that mean nothing at runtime. Ignored rather
         // than rejected, so the installer can grow keys without this needing

@@ -19,6 +19,7 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 # target below, which that separation exists to keep true.
 add_library(wavelineprofile STATIC
     src/device/deviceprofile.cpp
+    src/device/kernelpatch.cpp
 )
 target_include_directories(wavelineprofile PUBLIC src)
 

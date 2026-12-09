@@ -7,6 +7,7 @@
 
 #include "alsaaliases.h"
 #include "wpheadroom.h"
+#include "device/kernelpatch.h"
 #include "engine/appidentity.h"
 #include "engine/creativefxspec.h"
 #include "engine/dspprobe.h"
@@ -1288,6 +1289,11 @@ bool MixerService::start(QString &error) {
     qInfo("waveline: device profile '%s' (%s), brand '%s', hardware controls %s",
           profile_.id.c_str(), profile_.label.c_str(), profile_.brand.c_str(),
           profile_.hardwareControls ? "yes" : "no");
+    // Logged once at startup rather than polled: the module only changes on a
+    // reboot or a reinstall, and either restarts this daemon.
+    if (const auto kp = waveline::checkKernelPatch(profile_.kernelPatchExpected);
+        kp.problem())
+        qWarning("waveline: %s", kp.message().c_str());
 
     // Before engine_.start(), which creates the first PipeWire context, because
     // whether that context loads module-rt is read out of the config and cannot

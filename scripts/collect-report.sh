@@ -147,6 +147,21 @@ case "$MODFILE" in
 	"")                     printf 'kernel patch    : unknown (modinfo failed)\n' ;;
 	*)                      printf 'kernel patch    : not active, stock module (%s)\n' "$MODFILE" ;;
 esac
+# What is in memory, which is not necessarily the file above: our module is
+# built out of tree, so it alone taints the kernel with 'O' when it loads.
+if [[ -r /sys/module/snd_usb_audio/taint ]]; then
+	case "$(cat /sys/module/snd_usb_audio/taint)" in
+		*O*) printf 'loaded module   : patched (out-of-tree)\n' ;;
+		*)   printf 'loaded module   : stock\n' ;;
+	esac
+else
+	printf 'loaded module   : snd-usb-audio not loaded\n'
+fi
+# "added" with nothing built is a failed rebuild, usually after a kernel update.
+if command -v dkms >/dev/null; then
+	printf 'dkms status     : %s\n' \
+		"$(dkms status snd-usb-audio-waveline 2>/dev/null | tr '\n' ';' | sed 's/;$//')"
+fi
 WPC="$HOME/.config/wireplumber/wireplumber.conf.d/51-waveline-wave3.conf"
 printf 'mic fix         : %s\n' "$([[ -f "$WPC" ]] && echo "installed ($WPC)" || echo "NOT installed")"
 # Waveline's graph policy, installed on every machine. Both are worth having in

@@ -46,6 +46,11 @@ struct DeviceProfile {
     // which is the only sensible answer for an unknown device.
     std::string alsaNodeMatch;
 
+    // True when install.sh installed a patched snd-usb-audio for one of the
+    // detected microphones. Only used to check that it is still the module
+    // running -- see device/kernelpatch.h.
+    bool kernelPatchExpected = false;
+
     // ~/.config/waveline/profile.conf
     static std::string configPath();
 
