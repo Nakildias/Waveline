@@ -115,6 +115,7 @@ public:
     struct Impl;
 
 private:
+    void stopWorker();
     std::unique_ptr<Impl> d_;
 };
 

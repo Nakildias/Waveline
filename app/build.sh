@@ -19,7 +19,7 @@ RESTART=1
 [[ "${1:-}" == "--no-restart" ]] && RESTART=0
 
 cmake -S "$ROOT" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release
-cmake --build "$BUILD"
+cmake --build "$BUILD" --parallel "$(nproc)"
 
 WAS_RUNNING=0
 if systemctl --user is-active --quiet wavelined 2>/dev/null; then

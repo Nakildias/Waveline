@@ -7024,7 +7024,7 @@ QStringList MixerService::NoiseEngines() const {
     // Default first, so the selector reads top-down from "what you probably
     // want" to "the fallback".
     const struct { waveline::NoiseEngine id; const char *label; } kEngines[] = {
-        {waveline::NoiseEngine::DeepFilterNet, "DeepFilterNet (Default)"},
+        {waveline::NoiseEngine::DeepFilterNet, "DeepFilterNet (Default, +20 ms)"},
         {waveline::NoiseEngine::RnNoise, "RNNoise (lighter)"},
     };
 

@@ -157,7 +157,9 @@ while read -r dir; do
 done < <(profile_dirs)
 # Waveline's own graph policy, installed on every machine rather than carried
 # by a device profile, so the profile-driven loop above never sees it.
-for f in "$WP/50-waveline-driver-policy.conf" "$PW/50-waveline-clock.conf"; do
+for f in "$WP/50-waveline-driver-policy.conf" "$PW/50-waveline-clock.conf" \
+	"$HOME_N/.config/pipewire/client.conf.d/60-waveline-async-apps.conf" \
+	"$HOME_N/.config/pipewire/pipewire-pulse.conf.d/60-waveline-async-apps.conf"; do
 	[[ -f "$f" ]] && { rm -f "$f" && ok "removed ${f/#$HOME_N/\~}"; FOUND_CONF=1; }
 done
 # Names this project no longer uses. Removed by hand because the loop above

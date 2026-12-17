@@ -171,6 +171,16 @@ bool LevelProbe::watch(const std::string &key, const std::string &sinkName,
         "node.dont-move", "true",
         nullptr);
 
+    // Per-application taps must die with their application, not linger.
+    // linger exists for taps created before their target does (the channel
+    // and mix meters at startup). An app tap is only ever created for a
+    // stream that already exists, and when that stream goes the lingering
+    // tap is left active with no links: PipeWire schedules the orphan on its
+    // own, and the Monitor mix drops a whole cycle -- heard as the audio
+    // stopping and coming back each time a game closes. Without linger,
+    // dont-reconnect makes the session manager remove the tap with its app.
+    if (key.rfind("app-stream-", 0) == 0) pw_properties_set(props, "node.linger", nullptr);
+
     w.stream = pw_stream_new(d_->core, ("waveline-meter-" + key).c_str(), props);
     if (!w.stream) {
         d_->watches.pop_back();

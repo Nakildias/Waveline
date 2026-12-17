@@ -1316,6 +1316,18 @@ ok "~/.config/pipewire/pipewire.conf.d/50-waveline-clock.conf  (all machines)"
 ok "  graph pinned to 48 kHz; default cycle 512 frames (10.7 ms)"
 ok "  change it any time from the Latency control in the mixer"
 
+# Application playback runs async, so one app stalling for a cycle -- a game
+# loading or shutting down -- cannot stop the whole mix with it. See the files
+# themselves for the measurement. Native clients read client.conf.d; PulseAudio
+# clients get their streams from pipewire-pulse, which reads its own.
+for sub in client.conf.d pipewire-pulse.conf.d; do
+	install -d -o "$RUSER" -g "$RUSER" "$HOME_N/.config/pipewire/$sub"
+	install -m644 -o "$RUSER" -g "$RUSER" \
+		"$ROOT/data/pipewire/$sub/60-waveline-async-apps.conf" "$HOME_N/.config/pipewire/$sub/"
+done
+ok "~/.config/pipewire/{client,pipewire-pulse}.conf.d/60-waveline-async-apps.conf  (all machines)"
+ok "  a stalling app can no longer cut all audio; applies to apps started after this"
+
 # Superseded and pre-Waveline file names. Left in place, each would apply rules
 # a second time under a name this script no longer manages, and uninstalling
 # would never remove them.
